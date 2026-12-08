@@ -18,9 +18,6 @@
 
 static const char* TAG = "audio_player";
 
-// External declaration for bsp_audio_initialize
-extern esp_err_t bsp_audio_initialize(uint32_t rate);
-
 // Audio task configuration
 #define AUDIO_TASK_STACK_SIZE   (16 * 1024)
 #define AUDIO_TASK_PRIORITY     6
@@ -90,23 +87,12 @@ esp_err_t audio_player_init(void) {
         return ESP_ERR_NO_MEM;
     }
 
-    // Try to get existing I2S handle first
+    // BSP 2 initializes the ES8156 codec and I2S0 (at 44.1 kHz) inside
+    // bsp_device_initialize(), so the handle is expected to be there already.
     esp_err_t ret = bsp_audio_get_i2s_handle(&i2s_tx_handle);
     if (ret != ESP_OK || !i2s_tx_handle) {
-        ESP_LOGI(TAG, "Initializing BSP audio at 44.1kHz");
-        ret = bsp_audio_initialize(44100);
-        if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "Failed to initialize BSP audio: %s", esp_err_to_name(ret));
-            return ret;
-        }
-
-        ret = bsp_audio_get_i2s_handle(&i2s_tx_handle);
-        if (ret != ESP_OK || !i2s_tx_handle) {
-            ESP_LOGE(TAG, "Failed to get I2S handle: %s", esp_err_to_name(ret));
-            return ret;
-        }
-    } else {
-        ESP_LOGI(TAG, "Using existing BSP audio I2S handle");
+        ESP_LOGE(TAG, "Failed to get I2S handle: %s", esp_err_to_name(ret));
+        return ret != ESP_OK ? ret : ESP_ERR_INVALID_STATE;
     }
 
     // Seed headphone state from the BSP so the very first amp_set() call

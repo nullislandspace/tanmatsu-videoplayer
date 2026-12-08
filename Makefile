@@ -78,10 +78,13 @@ BADGELINK_CONN := $(if $(BADGELINKPORT),$(if $(findstring :,$(BADGELINKPORT)),--
 # duplicate, and reusing one name keeps the two from drifting apart.
 APPFS_SLUG  ?= $(APP_SLUG_NAME)
 APPFS_TITLE ?= Video Player
+# Version stored in the badge AppFS entry. Kept equal to the metadata.json
+# revision so the badge sees a new app instead of the old one.
+APP_VERSION ?= 16
 
 .PHONY: install
 install: build
-	cd badgelink/tools; ./badgelink.sh $(BADGELINK_CONN) appfs upload $(APPFS_SLUG) "$(APPFS_TITLE)" 0 ../../$(BUILD)/application.bin
+	cd badgelink/tools; ./badgelink.sh $(BADGELINK_CONN) appfs upload $(APPFS_SLUG) "$(APPFS_TITLE)" $(APP_VERSION) ../../$(BUILD)/application.bin
 
 .PHONY: run
 run:
